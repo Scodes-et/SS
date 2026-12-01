@@ -2431,10 +2431,11 @@ function userBody(){
    if(ce&&f.ref)return;
    if(sn(f.name).includes(qq))lf.push({l,f});
    f.items.forEach(x=>{if(sn(x.name).includes(qq)||String(x.value).includes(q.trim()))lk.push({l,f,x})})}));
+  LST.forEach(l=>l.items.forEach(x=>{if(sn(x.name).includes(qq)||String(x.value).includes(q.trim()))lk.push({l,f:lDir(l),x})}));
   if(!fs.length&&!ks.length&&!lf.length&&!lk.length)return'<div class="empty">No matching results.</div>';
   const lfo=o=>lFolder(o.f).replace('<em class="cnt">','<em class="cnt">'+esc(o.l.name)+' · ');
   return((fs.length||lf.length)?`<h3 class="sh">Folders</h3><div class="grid fo5">${fs.map(folderBtn).join("")}${lf.map(lfo).join("")}</div>`:"")+
-   ((ks.length||lk.length)?`<h3 class="sh">Codes</h3><div class="grid fo5 gs">${ks.map(x=>tileBtn(x.k,x.cat.name,(session&&session.canEdit&&session.edit)?1:0,x.cat.id)).join("")}${lk.map(o=>lTile(o.x,o.f,o.l.name+" · "+o.f.name)).join("")}</div>`:"")}
+   ((ks.length||lk.length)?`<h3 class="sh">Codes</h3><div class="grid fo5 gs">${ks.map(x=>tileBtn(x.k,x.cat.name,(session&&session.canEdit&&session.edit)?1:0,x.cat.id)).join("")}${lk.map(o=>lTile(o.x,o.f,o.l.name+(o.f.name?" · "+o.f.name:""))).join("")}</div>`:"")}
  const c=ucat&&findCat(ucat);
  if(!c){ucat=ucode=null;
   const em=!!(session&&session.canEdit&&session.edit),ab=em?'<div class="hd"><span></span><button class="btn" data-act="eaddcat">+ Add Folder</button></div>':"";
@@ -2793,10 +2794,11 @@ I.copy=_i('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2
 let uview="codes",ufold=null,uside=false,LST=[],LOK=false,lopen=null,lfold=null,popDesc="";
 const lItem=i=>({id:String(i.id),name:String(i.name||""),value:String(i.value==null?"":i.value),description:String(i.description||""),showDesc:i.showDesc===true,copyDesc:i.copyDesc===true});
 const lParse=t=>{try{const a=JSON.parse(t||"[]");return Array.isArray(a)?a.filter(x=>x&&x.id).map(l=>{
- const fo=Array.isArray(l.folders)?l.folders:(Array.isArray(l.items)&&l.items.length?[{id:"f"+l.id,name:"عام",copy:true,items:l.items}]:[]);
- return{id:String(l.id),name:String(l.name||""),folders:fo.filter(f=>f&&f.id).map(f=>({id:String(f.id),name:String(f.name||""),ref:String(f.ref||""),copy:f.copy===true,items:(Array.isArray(f.items)?f.items:[]).filter(i=>i&&i.id).map(lItem)}))}}):[]}catch(e){return[]}};
+ const fo=Array.isArray(l.folders)?l.folders:[];
+ return{id:String(l.id),name:String(l.name||""),icopy:l.icopy!==false,items:(Array.isArray(l.items)?l.items:[]).filter(i=>i&&i.id).map(lItem),folders:fo.filter(f=>f&&f.id).map(f=>({id:String(f.id),name:String(f.name||""),ref:String(f.ref||""),copy:f.copy===true,items:(Array.isArray(f.items)?f.items:[]).filter(i=>i&&i.id).map(lItem)}))}}):[]}catch(e){return[]}};
 const lFolders=l=>l.folders.map(f=>{if(!f.ref)return f;const c=findCat(f.ref);return c?{id:f.id,ref:f.ref,name:c.name,copy:f.copy,items:c.codes.map(k=>({id:k.id,name:k.name,value:k.shortCode,description:k.description||"",showDesc:k.showDesc===true,copyDesc:k.copyDesc===true}))}:null}).filter(Boolean);
-const lCnt=l=>lFolders(l).reduce((n,f)=>n+f.items.length,0);
+const lCnt=l=>lFolders(l).reduce((n,f)=>n+f.items.length,0)+l.items.length;
+const lDir=l=>({id:"li_"+l.id,name:"",copy:l.icopy,items:l.items});
 const catPick=ex=>{const cs=S.categories.filter(c=>!ex.has(c.id));return cs.length?`<div class="fld"><label>إضافة فولدرات من الموجودين (اختياري)</label><div style="max-height:200px;overflow:auto;border:1px solid var(--bd);border-radius:12px;padding:6px 10px">${cs.map(c=>chk(esc(c.name),"c_"+c.id,false)).join("")}</div></div>`:'<p style="color:var(--mut)">كل الفولدرات الموجودة مضافة بالفعل.</p>'};
 const catPicked=d=>S.categories.filter(c=>d["c_"+c.id]).map(c=>c.id);
 const refEntry=(c,cp)=>({id:uid(),ref:c,name:"",copy:!!cp,items:[]});
@@ -2804,16 +2806,16 @@ const CPL="السماح للموظفين بنسخ الأكواد (لو مش مع
 async function lPut(L){const idt=await fbToken();await putDoc("users",{lists:{stringValue:JSON.stringify(L)}},idt,null,false);LST=L;LOK=true}
 async function lMut(fn){if(!LOK)return"جاري تحميل القوائم، حاول بعد لحظة.";const L=JSON.parse(JSON.stringify(LST));const e=fn(L);if(e)return e;
  try{await lPut(L)}catch(x){console.error(x);return fbMsg(x)}return""}
-const fdItem=id=>{const c=allCodes().find(x=>x.k.id===id);if(c)return c.k;for(const l of LST)for(const f of lFolders(l)){const i=f.items.find(x=>x.id===id);if(i)return i}return null};
+const fdItem=id=>{const c=allCodes().find(x=>x.k.id===id);if(c)return c.k;for(const l of LST)for(const f of [lDir(l)].concat(lFolders(l))){const i=f.items.find(x=>x.id===id);if(i)return i}return null};
 const lTile=(x,f,lab)=>tileBtn({id:x.id,name:x.name,shortCode:x.value,description:x.description,showDesc:x.showDesc,copyDesc:x.copyDesc,nc:!f.copy},lab||"",0,f.id,"litem");
 const lFolder=f=>`<button class="fo" style="${fcs(f.id)}" data-act="us_fold" data-id="${f.id}"><span class="fi">${I.folder}</span><b>${hl(f.name)}</b><em class="cnt">${f.items.length} كود</em></button>`;
 function listBody(l){const qq=sn(q),LF=lFolders(l);
- if(qq){const fs=LF.filter(f=>sn(f.name).includes(qq)),ks=LF.flatMap(f=>f.items.filter(x=>sn(x.name).includes(qq)||String(x.value).includes(q.trim())).map(x=>({f,x})));
+ if(qq){const fs=LF.filter(f=>sn(f.name).includes(qq)),ks=LF.flatMap(f=>f.items.filter(x=>sn(x.name).includes(qq)||String(x.value).includes(q.trim())).map(x=>({f,x}))).concat(l.items.filter(x=>sn(x.name).includes(qq)||String(x.value).includes(q.trim())).map(x=>({f:lDir(l),x})));
   if(!fs.length&&!ks.length)return'<div class="empty">No matching results.</div>';
   return(fs.length?`<h3 class="sh">Folders</h3><div class="grid fo5">${fs.map(lFolder).join("")}</div>`:"")+(ks.length?`<h3 class="sh">Codes</h3><div class="grid fo5 gs">${ks.map(k=>lTile(k.x,k.f)).join("")}</div>`:"")}
  const fo=ufold&&LF.find(f=>f.id===ufold);
  if(fo)return`<button class="btn gh bk" data-act="us_fback">← Back to ${esc(l.name)}</button><div class="hd"><h2 class="ttl">${esc(fo.name)}</h2>${fo.copy?"":'<span class="badge i">للView only</span>'}</div>`+(fo.items.length?`<div class="grid fo5 gs">${fo.items.map(x=>lTile(x,fo)).join("")}</div>`:'<div class="empty">No codes in this folder.</div>');
- return`<button class="btn gh bk" data-act="us_home">← الرئيسية</button><div class="hd"><h2 class="ttl">${esc(l.name)}</h2></div>`+(LF.length?`<div class="grid fo5">${LF.map(lFolder).join("")}</div>`:'<div class="empty">No folders in this list.</div>')}
+ return`<button class="btn gh bk" data-act="us_home">← الرئيسية</button><div class="hd"><h2 class="ttl">${esc(l.name)}</h2></div>`+((LF.length||l.items.length)?(LF.length?`<div class="grid fo5">${LF.map(lFolder).join("")}</div>`:"")+(l.items.length?(LF.length?'<h3 class="sh">Codes</h3>':"")+`<div class="grid fo5 gs">${l.items.map(x=>lTile(x,lDir(l))).join("")}</div>`:""):'<div class="empty">This list is empty.</div>')}
 function showView(k){closePop();const sv=String(k.shortCode),hd=String(k.description||"").trim();popDesc="";
  $("#pop").innerHTML=`<div class="pov" data-act="popclose"><div class="pbox nocp"><div class="pnm">${esc(k.name)}</div><div class="big${sv.length>18||sv.includes("\n")?" sm":""}">${esc(sv)}</div>${hd?`<div class="pdesc"><div class="pdt">${esc(hd)}</div></div>`:""}<div class="pok" style="color:var(--mut)">View only — copying disabled</div><div class="pbar"><i style="animation-duration:10000ms"></i></div></div></div>`;
  popT=setTimeout(closePop,10000)}
@@ -2852,7 +2854,7 @@ let PFALL=false,RAALL=false;
 const aKey=()=>"ShortCodeAssistant_act_"+(session?session.uid:"");
 const aGet=()=>{try{const a=JSON.parse(localStorage.getItem(aKey())||"[]");return Array.isArray(a)?a.filter(x=>x&&x.ts):[]}catch(e){return[]}};
 function logAct(t,v,f){if(!session||session.role!=="user")return;try{const a=aGet(),p=a[0];if(p&&p.t===t&&p.v===String(v)&&Date.now()-p.ts<60000)return;a.unshift({t:t,v:String(v).slice(0,60),f:f||"",ts:Date.now()});localStorage.setItem(aKey(),JSON.stringify(a.slice(0,200)))}catch(e){}}
-function fidOf(id){for(const l of LST)for(const f of lFolders(l))if(f.items.some(x=>x.id===id))return f.id;const c=allCodes().find(x=>x.k.id===id);return c?c.cat.id:""}
+function fidOf(id){for(const l of LST)for(const f of [lDir(l)].concat(lFolders(l)))if(f.items.some(x=>x.id===id))return f.id;const c=allCodes().find(x=>x.k.id===id);return c?c.cat.id:""}
 const tsOf=t=>{const d=new Date(/^\d+$/.test(String(t))?+t:t);return isNaN(d)?0:d.getTime()};
 function agoL(ts){const s=Math.max(0,(Date.now()-ts)/1000);if(!ts||s<45)return"Just now";const m=Math.round(s/60);if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+"h ago";const d=Math.round(h/24);return d+(d===1?" day ago":" days ago")}
 function agoS(ts){const s=Math.max(0,(Date.now()-ts)/1000);if(s<60)return"now";const m=Math.floor(s/60);if(m<60)return m+"m";const h=Math.floor(m/60);if(h<24)return h+"h";return Math.floor(h/24)+"d"}
@@ -2890,16 +2892,17 @@ function listsPage(){
   return`<button class="btn gh bk" data-act="ls_back">← Back to ${esc(l.name)}</button><div class="hd"><h2>${esc(l.name)} / ${esc(fo.name)} <span class="badge ${fo.copy?"a":"i"}">${fo.copy?"النسخ مسموح":"للView only"}</span></h2><button class="btn" data-act="ls_iadd">+ Add Code</button></div><div class="tw">${rows?`<table><tr><th>Order</th><th>Name</th><th>Content</th><th>Description</th><th>Actions</th></tr>${rows}</table>`:'<div class="empty">لا توجد أكواد. اضغط + Add Code.</div>'}</div>`}
  if(l){
   const rows=l.folders.map((x,i)=>{const r=x.ref?findCat(x.ref):null,nm=x.ref?(r?r.name:"(فولدر محذوف)"):x.name,cn=x.ref?(r?r.codes.length:0):x.items.length;return`<tr data-lrow="f" data-id="${x.id}"><td>${GRIP}</td><td>${esc(nm)}${x.ref?' <span class="badge w">فولدر موجود</span>':""}</td><td><span class="badge ${x.copy?"a":"i"}">${x.copy?"النسخ مسموح":"للView only"}</span></td><td>${cn}</td><td>${x.ref?"":`<button class="btn sm" data-act="ls_fopen" data-id="${x.id}">Open</button>`}<button class="btn gh sm" data-act="ls_fedit" data-id="${x.id}">Edit</button><button class="btn rd sm" data-act="ls_fdel" data-id="${x.id}">Delete</button></td></tr>`}).join("");
-  return`<button class="btn gh bk" data-act="ls_back">← Back to Lists</button><div class="hd"><h2>${esc(l.name)}</h2><div class="row"><button class="btn gh" data-act="ls_fadd">+ New Folder</button><button class="btn" data-act="ls_fpick">+ Add Existing Folders</button></div></div><div class="tw">${rows?`<table><tr><th>Order</th><th>Folder</th><th>Copy</th><th>Codes</th><th>Actions</th></tr>${rows}</table>`:'<div class="empty">لا توجد فولدرات. اضغط + Add Folder.</div>'}</div>`}
+  const ir=l.items.map(x=>`<tr data-lrow="i" data-id="${x.id}"><td>${GRIP}</td><td>${esc(x.name)}</td><td class="ncell">${esc(x.value)}</td><td class="ncell">${esc(x.description)}</td><td><button class="btn sm" data-act="ls_iedit" data-id="${x.id}">Edit</button><button class="btn rd sm" data-act="ls_idel" data-id="${x.id}">Delete</button></td></tr>`).join("");
+  return`<button class="btn gh bk" data-act="ls_back">← Back to Lists</button><div class="hd"><h2>${esc(l.name)}</h2><div class="row"><button class="btn" data-act="ls_iadd">+ Add Code</button><button class="btn gh" data-act="ls_fadd">+ New Folder</button><button class="btn gh" data-act="ls_fpick">+ Add Existing Folders</button></div></div>${rows?`<h3 style="margin:6px 0 8px">Folders</h3><div class="tw"><table><tr><th>Order</th><th>Folder</th><th>Copy</th><th>Codes</th><th>Actions</th></tr>${rows}</table></div>`:""}<h3 style="margin:14px 0 8px">Codes <span class="badge ${l.icopy?"a":"i"}">${l.icopy?"النسخ مسموح":"للView only"}</span></h3><div class="tw">${ir?`<table><tr><th>Order</th><th>Name</th><th>Content</th><th>Description</th><th>Actions</th></tr>${ir}</table>`:'<div class="empty">لا توجد أكواد مباشرة في الليست. اضغط + Add Code.</div>'}</div>`}
  let body;
  if(!LOK&&!LST.length)body='<div class="empty"><i class=spn></i> Loading...</div>';
  else if(!LST.length)body='<div class="empty">لا توجد قوائم بعد. اضغط + Add List.</div>';
  else body=`<table><tr><th>Order</th><th>List Name</th><th>Folders</th><th>Codes</th><th>Actions</th></tr>${LST.map((x,i)=>`<tr data-lrow="l" data-id="${x.id}"><td>${GRIP}</td><td>${esc(x.name)}</td><td>${x.folders.length}</td><td>${lCnt(x)}</td><td><button class="btn sm" data-act="ls_open" data-id="${x.id}">Open</button><button class="btn gh sm" data-act="ls_edit" data-id="${x.id}">Rename</button><button class="btn rd sm" data-act="ls_del" data-id="${x.id}">Delete</button></td></tr>`).join("")}</table>`;
- return`<div class="hd"><h2>Lists</h2><button class="btn" data-act="ls_add">+ Add List</button></div><p style="margin-bottom:14px;color:var(--mut);line-height:1.8;font-size:.9rem">كل ليست بتظهر للموظفين في القائمة الجانبية (ومفيش أي قائمة بتظهر غير اللي بتعملها هنا). جوه الليست تقدر تضيف فولدرات من الموجودين أو تعمل فولدر جديد، ومن خانة النسخ بتحدد الموظف يقدر ينسخ ولا للView only.</p><div class="tw">${body}</div>`}
+ return`<div class="hd"><h2>Lists</h2><button class="btn" data-act="ls_add">+ Add List</button></div><p style="margin-bottom:14px;color:var(--mut);line-height:1.8;font-size:.9rem">كل ليست بتظهر للموظفين في القائمة الجانبية (ومفيش أي قائمة بتظهر غير اللي بتعملها هنا). جوه الليست تقدر تضيف أكواد علطول، أو فولدرات (من الموجودين أو جديدة)، ومن خانة النسخ بتحدد الموظف يقدر ينسخ ولا للView only.</p><div class="tw">${body}</div>`}
 function lAct(a,id){
  const go=p=>p.then(e=>{if(e)toast(e,"err");else render()});
  const fl=(L,i)=>L.find(x=>x.id===i);
- const gf=L=>{const t=fl(L,lopen);return t&&t.folders.find(x=>x.id===lfold)};
+ const gf=L=>{const t=fl(L,lopen);return t&&(lfold?t.folders.find(x=>x.id===lfold):t)};
  const swap=(arr,i,d)=>{const j=i+d;if(i<0||j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]};
  const cp=(t,ok)=>copyText(t).then(o=>toast(o?"✓ تم Copy description":"تعذر النسخ التلقائي، حدد الوصف وانسخه يدويًا",o?"":"err"));
  if(a==="us_view"){uview=id;ufold=null;ucat=ucode=null;q="";uside=false;render();return}
@@ -2910,17 +2913,17 @@ function lAct(a,id){
  if(a==="us_menu"){uside=!uside;render();return}
  if(a==="cdesc"){const k=fdItem(id),t=k?String(k.description||"").trim():"";if(t)cp(t);return}
  if(a==="cdescp"){if(popDesc){cp(popDesc);clearTimeout(popT);popT=setTimeout(closePop,4000)}return}
- if(a==="litem"){for(const l of LST)for(const f of lFolders(l)){const i=f.items.find(x=>x.id===id);if(i){(f.copy?showCode:showView)({name:i.name,shortCode:i.value,description:i.description,copyDesc:i.copyDesc});return}}return}
+ if(a==="litem"){for(const l of LST)for(const f of [lDir(l)].concat(lFolders(l))){const i=f.items.find(x=>x.id===id);if(i){(f.copy?showCode:showView)({name:i.name,shortCode:i.value,description:i.description,copyDesc:i.copyDesc});return}}return}
  if(!isAdm())return;
  switch(a){
  case"ls_back":if(lfold)lfold=null;else lopen=null;render();break;
  case"ls_open":lopen=id;lfold=null;render();break;
  case"ls_fopen":lfold=id;render();break;
  case"ls_add":case"ls_edit":{const l=a==="ls_edit"?LST.find(x=>x.id===id):null;
-  formModal(l?"Rename List":"Add List",inp("اسم الليست","name",l?l.name:"","text",1)+(l?"":catPick(new Set())+chk(CPL,"copy",false)),l?"Save":"Create",async d=>{
+  formModal(l?"Rename List":"Add List",inp("اسم الليست","name",l?l.name:"","text",1)+chk("السماح للموظفين بنسخ الأكواد المضافة مباشرة في الليست (لو مش معلّم: للView only)","icopy",l?l.icopy:true)+(l?"":catPick(new Set())+chk("السماح بنسخ أكواد الفولدرات الموجودة اللي هتتضاف (لو مش معلّم: للView only)","copy",false)),l?"Save":"Create",async d=>{
    const n=d.name.trim();if(!n)return"اسم الليست مطلوب.";if(n.length>60)return"الاسم طويل جدًا.";
    if(LST.some(x=>norm(x.name)===norm(n)&&(!l||x.id!==l.id)))return"الليست دي موجودة بالفعل.";
-   const e=await lMut(L=>{if(l){const t=fl(L,l.id);if(!t)return"الليست غير موجودة.";t.name=n}else L.push({id:uid(),name:n,folders:catPicked(d).map(c=>refEntry(c,d.copy))})});
+   const e=await lMut(L=>{if(l){const t=fl(L,l.id);if(!t)return"الليست غير موجودة.";t.name=n;t.icopy=!!d.icopy}else L.push({id:uid(),name:n,icopy:!!d.icopy,items:[],folders:catPicked(d).map(c=>refEntry(c,d.copy))})});
    if(e)return e;render();toast("✓ تم الحفظ — هتظهر للموظفين خلال لحظات")});break}
  case"ls_del":{const l=LST.find(x=>x.id===id);if(!l)break;
   confirmModal("حذف الليست «"+esc(l.name)+"» وكل الفولدرات والأكواد اللي فيها؟","Delete",()=>go(lMut(L=>{const i=L.findIndex(x=>x.id===id);if(i>=0)L.splice(i,1)})),"Delete List");break}
@@ -2946,7 +2949,7 @@ function lAct(a,id){
  case"ls_fup":case"ls_fdown":go(lMut(L=>{const t=fl(L,lopen);if(!t)return"الليست غير موجودة.";swap(t.folders,t.folders.findIndex(x=>x.id===id),a==="ls_fup"?-1:1)}));break;
  case"ls_iup":case"ls_idown":go(lMut(L=>{const f=gf(L);if(!f)return"الفولدر غير موجود.";swap(f.items,f.items.findIndex(x=>x.id===id),a==="ls_iup"?-1:1)}));break;
  case"ls_idel":confirmModal("حذف هذا الكود؟","Delete",()=>go(lMut(L=>{const f=gf(L);if(!f)return"الفولدر غير موجود.";f.items=f.items.filter(x=>x.id!==id)})),"Delete Code");break;
- case"ls_iadd":case"ls_iedit":{const l=LST.find(x=>x.id===lopen),fo=l&&l.folders.find(x=>x.id===lfold);if(!fo)break;const it=a==="ls_iedit"?fo.items.find(x=>x.id===id):null;
+ case"ls_iadd":case"ls_iedit":{const l=LST.find(x=>x.id===lopen),fo=l&&(lfold?l.folders.find(x=>x.id===lfold):l);if(!fo)break;const it=a==="ls_iedit"?fo.items.find(x=>x.id===id):null;
   formModal(it?"Edit Code":"Add Code",inp("الاسم","name",it?it.name:"","text",1)+txa("الكود / المحتوى *","value",it?it.value:"")+txa("Description (optional)","description",it?it.description:"")+chk(SDL,"showDesc",it&&it.showDesc)+chk(CDL,"copyDesc",it&&it.copyDesc),it?"Save":"Create",async d=>{
    const n=d.name.trim(),v=d.value.trim(),ds=d.description.trim();
    if(!n||!v)return"الاسم والكود مطلوبان.";
@@ -3526,7 +3529,7 @@ function ldEnd(ap){const d=LD;LDP&&clearTimeout(LDP.timer);LDP=null;if(!d)return
  const par=d.tr.parentNode,by=new Map(d.rows.map(r=>[r.dataset.id,r])),last=d.rows[d.rows.length-1].nextSibling;
  ids.forEach(id=>par.insertBefore(by.get(id),last));
  lMut(L=>{let arr;if(d.kind==="l")arr=L;else{const t=L.find(x=>x.id===lopen);if(!t)return"الليست غير موجودة.";
-   if(d.kind==="f")arr=t.folders;else{const f=t.folders.find(x=>x.id===lfold);if(!f)return"الفولدر غير موجود.";arr=f.items}}
+   if(d.kind==="f")arr=t.folders;else{const f=lfold?t.folders.find(x=>x.id===lfold):t;if(!f)return"الفولدر غير موجود.";arr=f.items}}
   const m=new Map(arr.map(x=>[x.id,x])),out=ids.map(id=>m.get(id)).filter(Boolean);
   if(out.length!==arr.length)return"تعذر حفظ الترتيب.";arr.splice(0,arr.length,...out)}).then(e=>{if(e)toast(e,"err");render()})}
 document.addEventListener("pointerdown",e=>{
@@ -3619,26 +3622,26 @@ let dp=null,shown=false,ov=null;
 const flag=v=>{try{if(v)localStorage.setItem("sc_installed","1");return localStorage.getItem("sc_installed")==="1"}catch(e){return false}};
 if(sa)flag(true);
 const rootC=document.documentElement.classList,canI=()=>{if(sa||flag())rootC.remove("pwa-can");else rootC.add("pwa-can")};canI();
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;canI()});
-addEventListener("appinstalled",()=>{flag(true);canI();if(ov){ov.remove();ov=null;document.body.style.overflow=""}});
-const manual=()=>ios||/iphone|ipad|ipod/i.test(navigator.userAgent)?"Tap the Share button, then choose Add to Home Screen.":"Open the browser menu (\u22EE), then choose Install app (or Add to Home screen).";
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;canI();if(!ios)setTimeout(show,500)});
+addEventListener("appinstalled",()=>{flag(true);canI();close()});
+const manual=()=>"Tap the Share button, then choose Add to Home Screen.";
+function close(){if(ov){ov.remove();ov=null;document.body.style.overflow=""}}
 function show(){
+ if(shown||ov||sa)return;if(!ios&&!dp)return;shown=true;
  ov=document.createElement("div");ov.className="ipo";
- ov.innerHTML='<div class="ipc" role="dialog" aria-modal="true"><img src="icon-192.png" alt=""><h2>Install the app</h2><p id="ipt">Install SC# ShortCode Assistant on your device for faster access.</p><button type="button" class="ipb" id="ipb">Install App</button><p class="iph" id="iph" hidden></p><button type="button" class="ipx" id="ipx">Maybe later · ربما لاحقاً</button></div>';
+ ov.innerHTML='<div class="ipc" role="dialog" aria-modal="true"><img src="icon-192.png" alt=""><h2>Install the app</h2><p id="ipt">Install SC# ShortCode Assistant on your device for faster access.</p><button type="button" class="ipb" id="ipb">Install App</button><p class="iph" id="iph" hidden></p><button type="button" class="ipx" id="ipx">Maybe later \u00b7 \u0631\u0628\u0645\u0627 \u0644\u0627\u062d\u0642\u0627\u064b</button></div>';
  document.body.appendChild(ov);document.body.style.overflow="hidden";
  const t=ov.querySelector("#ipt"),hn=ov.querySelector("#iph"),x=ov.querySelector("#ipx"),b=ov.querySelector("#ipb");
- const hint=()=>{hn.textContent=manual();hn.hidden=false};
- x.onclick=()=>{ov.remove();ov=null;document.body.style.overflow=""};
+ x.onclick=close;
+ if(ios){b.hidden=true;hn.textContent=manual();hn.hidden=false;return}
  b.onclick=async()=>{
-  if(dp){const d=dp;dp=null;
-   try{await d.prompt();const r=await d.userChoice;if(r.outcome==="accepted"){t.textContent="Installing...";return}}catch(e){}
-   t.textContent="Installation was not completed. You can install it any time from your account menu.";hint()}
-  else hint()};
- setTimeout(()=>{if(ov&&!dp)hint()},ios?0:5000)}
+  const d=dp;if(!d)return;dp=null;b.disabled=true;
+  try{await d.prompt();const r=await d.userChoice;if(r.outcome==="accepted"){t.textContent="Installing...";setTimeout(close,2500);return}}catch(e){}
+  close()}}
 window.scInstall=async function(){
  if(dp){const d=dp;dp=null;try{await d.prompt();await d.userChoice}catch(e){}return}
- const m=manual();if(typeof toast==="function")toast(m);else alert(m)};
-setInterval(()=>{if(shown||sa||flag())return;if(typeof session!=="undefined"&&session){shown=true;show()}},700);
+ const m=ios?manual():"\u0627\u0644\u062a\u062b\u0628\u064a\u062a \u0645\u062a\u0627\u062d \u0645\u0646 Chrome \u0623\u0648 Edge";if(typeof toast==="function")toast(m);else alert(m)};
+if(ios&&!sa&&!flag())setTimeout(show,1500);
 })();
 </script>
 </body>
