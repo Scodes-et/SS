@@ -1,8 +1,8 @@
 {
  "id": "./",
- "name": "SC# ShortCode Assistant",
- "short_name": "ShortCode",
- "description": "Short codes assistant for call center agents",
+ "name": "Etisalat Hub",
+ "short_name": "Etisalat Hub",
+ "description": "Etisalat Hub - Short Codes & 3aref for call center agents",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
