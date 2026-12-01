@@ -2299,9 +2299,10 @@ async function fpReset(un,ph){
  if(!u)return"اسم المستخدم غير موجود.";
  if(u.status!=="active")return"الحساب ده مش مفعّل. كلّم الأدمن.";
  if(u.edit||u.authUid)return"حسابك عليه صلاحية تعديل، إعادة التعيين بتتم من الأدمن.";
- if(FP_NEED_PHONE){const a=cleanPh(ph||"").replace(/\D/g,"").slice(-9),b=cleanPh(u.phone||"").replace(/\D/g,"").slice(-9);
+ if(FP_NEED_PHONE){const dg9=t=>cNorm(t).replace(/\D/g,"").slice(-9),a=dg9(ph||""),all=cNorm(u.phone||"").replace(/\D/g,""),b=dg9(u.phone||"");
   if(!b)return"مفيش رقم تليفون متسجل للحساب ده. كلّم الأدمن.";
-  if(a.length<8||a!==b){const dg=cleanPh(u.phone||"").replace(/\D/g,"");return"رقم التليفون مش مطابق للمسجل في الحساب. المسجل: "+dg.slice(0,3)+"•".repeat(Math.max(dg.length-5,0))+dg.slice(-2)+" ("+dg.length+" رقم). راجع الرقم أو كلّم الأدمن."}}
+  const okm=a.length>=9&&(a===b||all.includes(a)||String(u.phone||"").split(/[\/,;|،\n]+/).some(x=>dg9(x)===a))||a.length>=8&&a.length<9&&a===b;
+  if(!okm){const dg=cleanPh(u.phone||"").replace(/\D/g,"");return"رقم التليفون مش مطابق للمسجل في الحساب. المسجل: "+dg.slice(0,3)+"•".repeat(Math.max(dg.length-5,0))+dg.slice(-2)+" ("+dg.length+" رقم). راجع الرقم أو كلّم الأدمن."}}
  const salt=rnd(),hash=await H(salt,FP_DEF),r=await setProfile(u.id,{salt:salt,hash:hash});
  if(r==="deny")return"الخدمة غير مفعّلة حاليًا. كلّم الأدمن.";
  if(r==="err")return"تعذر الحفظ. تأكد من الاتصال وحاول تاني.";
