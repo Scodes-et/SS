@@ -1,9 +1,9 @@
-/* Short Code Assistant — service worker
+/* Etisalat Hub — service worker
    - الصفحة (index.html) بتتحمل من النت الأول (network-first) عشان التحديثات توصل فورًا، والكاش بس للشغل أوفلاين
    - النسخة الجديدة بتشتغل على طول (skipWaiting + clients.claim) من غير ما حد يقفل التطبيق
    غيّر رقم VERSION مع كل رفعة (مش ضروري، بس مفيد لتنضيف الكاش القديم) */
-const VERSION = "v13";
-const CACHE = "sc-" + VERSION;
+const VERSION = "v14";
+const CACHE = "hub-" + VERSION;
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -35,10 +35,11 @@ self.addEventListener("fetch", e => {
   if (p.endsWith("/sw.js")) return;                           // ملف الـ SW نفسه دايمًا من النت
   const page = p.endsWith("/") || p.endsWith(".html") || p.endsWith(".webmanifest");
   const isAsset = /\.(png|jpg|jpeg|webp|svg|ico|js|css|json|woff2?)$/.test(p);
-  if (!page && !isAsset) return;                              // مثال: /SS من غير سلاش — سيب المتصفح يتعامل معاه
+  if (!page && !isAsset) return;
   // الصفحة بتتطلب برقم مختلف كل مرة (?_=وقت) عشان بروكسي الشركة والكاش ما يرجّعوش نسخة قديمة
+  // (aref.html?embed=1: بنحافظ على الـ query عشان وضع الدمج يشتغل)
   const net = page
-    ? fetch(url.origin + p + "?_=" + Date.now(), { cache: "no-store", credentials: "same-origin" })
+    ? fetch(url.origin + p + (url.search ? url.search + "&" : "?") + "_=" + Date.now(), { cache: "no-store", credentials: "same-origin" })
     : fetch(req, { cache: "no-cache" });
   e.respondWith(
     net.then(res => {
