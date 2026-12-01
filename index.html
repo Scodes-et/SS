@@ -2292,7 +2292,7 @@ const LX_UL='<svg class="lxul" style="--t:240" viewBox="0 0 200 12" aria-hidden=
 const LX_TG='<button type="button" class="lxtg" data-act="theme" aria-label="Toggle theme"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg></span><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg></span></button>';
 const LX_TOP=()=>`<div class="lxhero" role="img" aria-label="etisalat - SC# Short Code Assistant"></div><img class="lxicon" src="${LX_ICON}" alt="SC# Short Code Assistant">`;
 const FP_NUM="01112003989";
-const FP_DEF="Et1234",FP_NEED_PHONE=true;
+const FP_DEF="Et#00@e&",FP_NEED_PHONE=true;
 async function fpReset(un,ph){
  await refreshUsers();
  const u=S.users.find(v=>norm(v.username)===norm(un));
