@@ -2331,7 +2331,8 @@ function showFP(){if(document.querySelector(".fpo"))return;const d=document.crea
   b.disabled=false;
   if(m){er.textContent=m;return}
   const lu=document.querySelector("#lu"),lp=document.querySelector("#lp");if(lu)lu.value=un;if(lp)lp.value=FP_DEF;
-  d.querySelector(".fpc").innerHTML=`<div class="fpi">${LXI.lock}</div><h3>تم إعادة التعيين ✓</h3><p>كلمة المرور المؤقتة بتاعتك:</p><div class="fpn" dir="ltr">${FP_DEF}</div><p>ادخل بيها دلوقتي، وبعدها هتختار كلمة مرور جديدة.</p><div class="row"><button class="btn" id="fp4">Login</button></div>`;
+  d.querySelector(".fpc").innerHTML=`<div class="fpi">${LXI.lock}</div><h3>تم إعادة التعيين ✓</h3><p>كلمة المرور المؤقتة بتاعتك:</p><div class="fpn" id="fpn" dir="ltr" role="button" tabindex="0" style="cursor:pointer" title="Copy">${FP_DEF}</div><p id="fpcp" style="margin-top:-6px;font-size:.85rem;color:var(--mut)">دوس على الباسورد عشان تنسخه</p><p>ادخل بيها دلوقتي، وبعدها هتختار كلمة مرور جديدة.</p><div class="row"><button class="btn" id="fp4">Login</button></div>`;
+  const cpf=async()=>{const ok=await copyText(FP_DEF),m=d.querySelector("#fpcp");if(m)m.textContent=ok?"✓ تم النسخ":"تعذر النسخ، اكتبها يدويًا"};const fn=d.querySelector("#fpn");fn.onclick=cpf;fn.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();cpf()}};
   d.querySelector("#fp4").onclick=()=>{x();const lb=document.querySelector("#lbtn");if(lb)lb.focus()}};
  d.querySelector("#fp3").onclick=go;d.querySelectorAll(".fpf input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}});
  const f=d.querySelector("#fpu");if(f)f.focus()}
