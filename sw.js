@@ -2,7 +2,7 @@
    - الصفحة (index.html) بتتحمل من النت الأول (network-first) عشان التحديثات توصل فورًا، والكاش بس للشغل أوفلاين
    - النسخة الجديدة بتشتغل على طول (skipWaiting + clients.claim) من غير ما حد يقفل التطبيق
    غيّر رقم VERSION مع كل رفعة (مش ضروري، بس مفيد لتنضيف الكاش القديم) */
-const VERSION = "v14";
+const VERSION = "v15";
 const CACHE = "hub-" + VERSION;
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
