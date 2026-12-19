@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e30613">
+<title>تحميل Etisalat Virtual Assistant</title>
+<style>
+:root{--red:#e30613;--red2:#a30400;--bg:#f6f1f1;--card:#fff;--tx:#1b1b1b;--mut:#6b6b6b}
+@media(prefers-color-scheme:dark){:root{--bg:#151314;--card:#211e1f;--tx:#f3f0f0;--mut:#a9a2a3}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.card{width:min(420px,100%);background:var(--card);border-radius:24px;padding:28px 24px;text-align:center;box-shadow:0 18px 50px #0000001f;border-top:6px solid var(--red)}
+.ic{width:84px;height:84px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,var(--red),var(--red2));display:grid;place-items:center;color:#fff}
+.ic svg{width:42px;height:42px}
+h1{font-size:1.3rem;margin:0 0 6px}
+p{margin:0 0 20px;color:var(--mut);line-height:1.7;font-size:.95rem}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 18px;border-radius:14px;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;font-weight:800;font-size:1.05rem;text-decoration:none;box-shadow:0 10px 24px #c8000a55}
+.btn:active{transform:scale(.98)}
+.btn svg{width:22px;height:22px}
+.alt{display:block;margin-top:12px;color:var(--red);font-weight:700;text-decoration:none;font-size:.92rem}
+.note{margin-top:18px;font-size:.82rem;color:var(--mut);line-height:1.7}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></div>
+ <h1>Etisalat Virtual Assistant</h1>
+ <p>نزّل نسخة التطبيق على جهازك كملف واحد وافتحها بدبل كليك.</p>
+ <a class="btn" id="dl" href="./index.html" download="EVA.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>تحميل الملف (EVA.html)</a>
+ <a class="alt" href="./index.html">أو افتح التطبيق مباشرة أونلاين</a>
+ <div class="note">الملف المحمّل محتاج إنترنت وتسجيل دخول، ومش بيتحدّث لوحده: نزّله تاني بعد أي تحديث.</div>
+</main>
+<script>
+/* always fetch the newest index.html when downloading (no stale cache) */
+document.getElementById("dl").addEventListener("click",function(e){
+ if(!window.fetch||!window.URL)return;
+ e.preventDefault();
+ fetch("./index.html?v="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([b],{type:"text/html"}));a.download="EVA.html";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)
+ }).catch(function(){location.href="./index.html"})
+});
+</script>
+</body>
+</html>
